@@ -6,7 +6,7 @@ const origin = 'https://web.theemporiashop.com';
 const sections = {
   work: ['Our Work', 'Explore websites built by Emporia Web Studio, including Atlantic Outdoor Development and Apex Bourse.'],
   process: ['Our Process', 'See how Emporia Web Studio plans, builds and launches websites for local businesses.'],
-  pricing: ['Website Pricing', 'Get a website and Google Business Profile setup for $400 CAD upfront and $15 CAD per month.'],
+  pricing: ['Website Pricing', 'The $400 CAD setup fee covers your website, first year of domain registration and Google Business Profile setup. Hosting and maintenance cost $15 CAD a month.'],
   faq: ['Frequently Asked Questions', 'Answers about website pricing, domains and Google Business Profile setup.'],
   contact: ['Request a Quote', 'Tell Emporia Web Studio about your business and request a website quote.']
 };
