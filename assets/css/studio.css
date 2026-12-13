@@ -157,3 +157,8 @@ li p{font-size:16px}
 .section-page h1{font-size:clamp(46px,6vw,88px);margin:0 0 25px}
 .section-page h1+p{max-width:32em}
 .section-page:has(#contact){padding-block:0}
+#phone-hint{margin:-14px 0 22px}
+.form-status{margin-top:12px;font-size:16px}
+.form-status:empty{display:none}
+form button:disabled{opacity:.7;cursor:wait}
+form [data-email-draft]{font-size:16px}

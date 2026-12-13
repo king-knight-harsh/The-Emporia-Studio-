@@ -21,7 +21,7 @@ With Node.js installed, preview the site using the same routes that Cloudflare s
 npx wrangler dev
 ```
 
-Open [the local preview](http://localhost:8787/). The contact form creates a draft in the visitor’s email app with their email address and phone number.
+Open [the local preview](http://localhost:8787/). The contact form submits to the Worker. Without a Resend key, visitors can still open an email draft as a fallback.
 
 ## Deploy with Cloudflare Workers
 
@@ -30,3 +30,11 @@ Connect this repository to the `the-emporia-studio` Worker, use `main` as the pr
 Leave the dashboard build command blank and set the deploy command to `npx wrangler deploy`. Wrangler runs `node build.mjs` to stage the public files and generate the section pages in `dist/`. Existing Worker builds using the previous copy command can still deploy.
 
 After deployment, add `web.theemporiashop.com` under **Settings → Domains & Routes → Add → Custom Domain**. The portfolio pages use extensionless canonical URLs in the sitemap.
+
+## Configure quote delivery
+
+1. In Resend, add and verify the sending domain `mail.theemporiashop.com`. Use the exact DNS records supplied by Resend.
+2. Create a sending API key scoped to that domain.
+3. In the Cloudflare Worker’s **Settings → Variables and Secrets**, add `RESEND_API_KEY` as a **Secret**. For local testing, set it in an ignored `.dev.vars` file.
+4. Check the sender and destination in `wrangler.jsonc`. The defaults send from `quotes@mail.theemporiashop.com` to `support@theemporiashop.com`. The recipient can reply directly to the customer.
+5. Deploy and submit a test request. Confirm delivery to the inbox and check the Reply-To address in the received message.

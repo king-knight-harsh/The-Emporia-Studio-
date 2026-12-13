@@ -83,14 +83,17 @@
 </section>
 <section id="contact"><div class="wrap block grid">
 <div><h2>Tell us about<br><em>your business.</em></h2><p>Prefer to email directly?</p><a class="email" href="mailto:support@theemporiashop.com">support@theemporiashop.com</a></div>
-<form action="mailto:support@theemporiashop.com" method="post" enctype="text/plain">
+<form action="/api/quote" method="post" data-quote-form>
 <label>Your name<input autocomplete="name" name="name" required maxlength="80"></label>
 <label>Business name<input name="business" autocomplete="organization" required maxlength="100"></label>
 <label>Email address<input type="email" autocomplete="email" name="email" required maxlength="254"></label>
-<label>Phone number<input type="tel" autocomplete="tel" name="phone" required maxlength="40"></label>
+<label>Phone number<input type="tel" aria-describedby="phone-hint" autocomplete="tel" name="phone" required maxlength="40"></label>
+<small id="phone-hint">Include your area code, or a country code for international numbers.</small>
 <label>What do you need?<textarea name="message" rows="3" maxlength="850" required placeholder="Tell us about your services and your goals"></textarea></label>
-<button class="btn">Create email draft <i>↗</i></button>
-<small>Review and send the draft in your email app.</small>
+<button class="btn" type="submit">Send quote request <i>↗</i></button>
+<p class="form-status" role="status" aria-live="polite"></p>
+<a class="email" data-email-draft hidden>Email this request instead</a>
+<noscript><small>Enable JavaScript to use this form or email us directly.</small></noscript>
 </form>
 </div></section>
 </main>

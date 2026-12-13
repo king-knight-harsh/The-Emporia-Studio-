@@ -1,0 +1,9 @@
+{
+  "name": "emporia-web-studio",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "libphonenumber-js": "1.13.18",
+    "validator": "13.15.35"
+  }
+}

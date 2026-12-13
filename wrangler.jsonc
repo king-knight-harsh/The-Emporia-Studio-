@@ -3,9 +3,28 @@
   "compatibility_date": "2026-12-08",
   "assets": {
     "directory": "./dist",
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/quote"
+    ]
   },
   "build": {
     "command": "node build.mjs"
-  }
+  },
+  "main": "quote-worker.js",
+  "vars": {
+    "QUOTE_FROM": "Emporia Web Studio <quotes@mail.theemporiashop.com>",
+    "QUOTE_TO": "support@theemporiashop.com"
+  },
+  "ratelimits": [
+    {
+      "name": "QUOTE_LIMITER",
+      "namespace_id": "2026121201",
+      "simple": {
+        "limit": 3,
+        "period": 60
+      }
+    }
+  ]
 }
