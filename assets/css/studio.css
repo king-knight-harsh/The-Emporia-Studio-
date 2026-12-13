@@ -68,8 +68,33 @@ details p{padding:0 0 24px}
 .email,footer span a{text-decoration:underline;text-underline-offset:4px}
 .email{font-size:20px}
 label,input,textarea,form small{display:block}
-input,textarea{width:100%;padding:10px 0;border-bottom:1px solid #888;margin-bottom:22px;border-radius:0;resize:vertical}
-textarea::placeholder{color:#aaa}
+input,textarea {
+  width:100%;
+  padding:13px 14px;
+  margin:8px 0 22px;
+  border:1px solid #67675f;
+  background:#242421;
+  border-radius:9px;
+  resize:vertical;
+}
+input:focus,textarea:focus {
+  outline:2px solid #ff7958;
+  outline-offset:2px;
+}
+input::placeholder,textarea::placeholder{color:#b4b4ad}
+nav [aria-current="page"]{text-decoration:underline 2px var(--accent);text-underline-offset:6px}
+#contact .email{overflow-wrap:anywhere}
+#contact .form-status[data-state="success"] {
+  padding:16px 20px;
+  background:#fcfaf4;
+  border-left:5px solid var(--accent);
+  color:var(--ink);
+  border-radius:8px;
+}
+@media (min-width:1080px) {
+  .contact-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+}
+
 form small{margin-top:14px}
 footer.bar{font-size:14px;height:120px}
 footer .brand{font-size:21px}

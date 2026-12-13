@@ -1,3 +1,4 @@
+import { customerEmail, studioEmail } from './quote-emails.js';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/max';
 import isEmail from 'validator/lib/isEmail.js';
 
@@ -95,47 +96,51 @@ export default {
       return reply(429, { message: 'Too many requests. Wait a minute and try again.' }, { 'Retry-After': '60' });
     }
 
-    try {
-      const response = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: 'Bearer ' + apiKey,
-          'User-Agent': 'EmporiaWebStudio/1.0',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          from: env.QUOTE_FROM,
-          to: [env.QUOTE_TO],
-          reply_to: quote.email,
-          subject: 'Website quote request from ' + quote.business,
-          text: [
-            'Name: ' + quote.name,
-            'Business: ' + quote.business,
-            'Email: ' + quote.email,
-            'Phone: ' + quote.phone,
-            '',
-            quote.message
-          ].join('\n')
-        }),
-        signal: AbortSignal.timeout(10000)
-      });
-      if (response.ok) return reply(200, { sent: true });
-      const providerError = await response.json().catch(() => null);
-      const detail = typeof providerError?.message === 'string' ? providerError.message : '';
-      const reason = [
-        [/api key|authorization|access token/i, 'API key rejected'],
-        [/not verified|verify.{0,32}domain/i, 'sending domain verification'],
-        [/reply.to/i, 'reply-to address'],
-        [/sender|from address|from field/i, 'sender address'],
-        [/recipient|to address|to field/i, 'recipient address']
-      ].find(([pattern]) => pattern.test(detail))?.[1];
-      const providerCode = typeof providerError?.name === 'string' && /^[a-z_]{1,40}$/.test(providerError.name)
-        ? providerError.name
-        : 'unknown';
-      console.error('Resend rejected the quote request.', response.status, providerCode, reason ?? 'See Resend API logs.');
-    } catch {
-      console.error('Resend could not be reached for quote delivery.');
+
+    const requestId = /^[a-f0-9-]{36}$/i.test(request.headers.get('X-Request-ID') || '')
+      ? request.headers.get('X-Request-ID')
+      : crypto.randomUUID();
+    const reference = 'EW-' + requestId.slice(0, 8).toUpperCase();
+    const notification = studioEmail(quote, env.QUOTE_TO, reference);
+    if (!await sendEmail(notification, env, apiKey, 'studio/' + requestId)) {
+      return reply(503, { message: unavailable, emailFallback: true });
     }
-    return reply(503, { message: unavailable, emailFallback: true });
+
+    const confirmation = customerEmail(quote.email, env.QUOTE_TO, reference);
+    const confirmationSent = await sendEmail(confirmation, env, apiKey, 'customer/' + requestId);
+    return reply(200, { sent: true, confirmationSent, reference });
   }
 };
+
+async function sendEmail(message, env, apiKey, deliveryKey) {
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + apiKey,
+        'Idempotency-Key': deliveryKey,
+        'User-Agent': 'EmporiaWebStudio/1.0',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ from: env.QUOTE_FROM, ...message }),
+      signal: AbortSignal.timeout(10000)
+    });
+    if (response.ok) return true;
+    const providerError = await response.json().catch(() => null);
+    const detail = typeof providerError?.message === 'string' ? providerError.message : '';
+    const reason = [
+      [/api key|authorization|access token/i, 'API key rejected'],
+      [/not verified|verify.{0,32}domain/i, 'sending domain verification'],
+      [/reply.to/i, 'reply-to address'],
+      [/sender|from address|from field/i, 'sender address'],
+      [/recipient|to address|to field/i, 'recipient address']
+    ].find(([pattern]) => pattern.test(detail))?.[1];
+    const providerCode = typeof providerError?.name === 'string' && /^[a-z_]{1,40}$/.test(providerError.name)
+      ? providerError.name
+      : 'unknown';
+    console.error('Resend rejected the quote request.', response.status, providerCode, reason ?? 'See Resend API logs.');
+  } catch {
+    console.error('Resend could not be reached for quote delivery.');
+  }
+  return false;
+}

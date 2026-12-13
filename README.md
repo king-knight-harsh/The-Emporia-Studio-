@@ -36,5 +36,5 @@ After deployment, add `web.theemporiashop.com` under **Settings → Domains & Ro
 1. In Resend, add and verify the sending domain `mail.theemporiashop.com`. Use the exact DNS records supplied by Resend.
 2. Create a sending API key scoped to that domain.
 3. In the Cloudflare Worker’s **Settings → Variables and Secrets**, add `RESEND_API_KEY` as a **Secret**. For local testing, set it in an ignored `.dev.vars` file.
-4. Check the sender and destination in `wrangler.jsonc`. The defaults send from `quotes@mail.theemporiashop.com` to `support@theemporiashop.com`. The recipient can reply directly to the customer.
+4. Check the sender and destination in `wrangler.jsonc`. The defaults send from `quotes@mail.theemporiashop.com` to `support@theemporiashop.com`. After Resend accepts the studio notification, the Worker sends a confirmation to the customer. Both emails share a reference number. Replies go to the other party.
 5. Deploy and submit a test request. Confirm delivery to the inbox and check the Reply-To address in the received message.

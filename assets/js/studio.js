@@ -1,5 +1,8 @@
 const menu = document.querySelector('#menu')
 const nav = document.querySelector('nav')
+for (const link of nav.querySelectorAll('a')) {
+  if (link.pathname === location.pathname) link.setAttribute('aria-current', 'page')
+}
 function toggle(open) {
   menu.setAttribute('aria-expanded', String(open))
   nav.classList.toggle('open', open)
@@ -13,11 +16,14 @@ document.addEventListener('keydown', event => {
 })
 const form = document.querySelector('[data-quote-form]');
 if (form) {
+  let requestId;
   const submit = form.querySelector('button[type="submit"]');
   const status = form.querySelector('[role="status"]');
   const draft = form.querySelector('[data-email-draft]');
 
   form.addEventListener('input', event => {
+    requestId = undefined;
+    delete status.dataset.state;
     event.target.setCustomValidity?.('');
     status.textContent = '';
     draft.hidden = true;
@@ -30,6 +36,10 @@ if (form) {
     draft.hidden = true;
     status.textContent = 'Sending your quote request…';
     const request = Object.fromEntries(new FormData(form));
+    requestId ??= crypto.randomUUID();
+    const fields = form.querySelectorAll('input, textarea');
+    for (const field of fields) field.readOnly = true;
+    form.setAttribute('aria-busy', 'true');
 
     function offerEmailDraft() {
       const { name, business, email, phone, message } = request;
@@ -42,25 +52,35 @@ if (form) {
     try {
       const response = await fetch(form.action, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Request-ID': requestId },
         body: JSON.stringify(request)
       });
       const result = await response.json();
       if (response.ok && result.sent) {
         form.reset();
-        status.textContent = 'Thanks. Your quote request was sent.';
+        requestId = undefined;
+        status.dataset.state = 'success';
+        const confirmation = result.confirmationSent
+          ? 'Check your inbox for a confirmation from Emporia Web Studio.'
+          : 'We couldn’t send a confirmation email. We’ll still follow up with you.';
+        status.textContent = 'Request received · ' + result.reference + '. ' + confirmation;
         return;
       }
       status.textContent = result.message || 'We couldn’t send your quote request.';
       for (const [name, error] of Object.entries(result.fields || {})) {
         form.elements.namedItem(name)?.setCustomValidity(error);
       }
-      if (result.fields) form.reportValidity();
+      if (result.fields) {
+        for (const field of fields) field.readOnly = false;
+        form.reportValidity();
+      }
       if (result.emailFallback) offerEmailDraft();
     } catch {
       status.textContent = 'We couldn’t connect. Try again or email us using the link below.';
       offerEmailDraft();
     } finally {
+      form.removeAttribute('aria-busy');
+      for (const field of fields) field.readOnly = false;
       submit.disabled = false;
     }
   });
