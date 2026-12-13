@@ -84,7 +84,9 @@ export default {
       return reply(422, { message: 'Please review the highlighted fields.', fields });
     }
 
-    if (!env.RESEND_API_KEY || !env.QUOTE_FROM || !env.QUOTE_TO) {
+    const apiKey = env.RESEND_API_KEY?.trim().replace(/^Bearer\s+/i, '').trim();
+    if (!apiKey || !env.QUOTE_FROM || !env.QUOTE_TO) {
+      console.error('Quote delivery setup is incomplete.');
       return reply(503, { message: unavailable, emailFallback: true });
     }
 
@@ -97,7 +99,8 @@ export default {
       const response = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
-          Authorization: 'Bearer ' + env.RESEND_API_KEY,
+          Authorization: 'Bearer ' + apiKey,
+          'User-Agent': 'EmporiaWebStudio/1.0',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -117,8 +120,19 @@ export default {
         signal: AbortSignal.timeout(10000)
       });
       if (response.ok) return reply(200, { sent: true });
-      await response.body?.cancel();
-      console.error('Resend rejected the quote request.', response.status);
+      const providerError = await response.json().catch(() => null);
+      const detail = typeof providerError?.message === 'string' ? providerError.message : '';
+      const reason = [
+        [/api key|authorization|access token/i, 'API key rejected'],
+        [/not verified|verify.{0,32}domain/i, 'sending domain verification'],
+        [/reply.to/i, 'reply-to address'],
+        [/sender|from address|from field/i, 'sender address'],
+        [/recipient|to address|to field/i, 'recipient address']
+      ].find(([pattern]) => pattern.test(detail))?.[1];
+      const providerCode = typeof providerError?.name === 'string' && /^[a-z_]{1,40}$/.test(providerError.name)
+        ? providerError.name
+        : 'unknown';
+      console.error('Resend rejected the quote request.', response.status, providerCode, reason ?? 'See Resend API logs.');
     } catch {
       console.error('Resend could not be reached for quote delivery.');
     }
