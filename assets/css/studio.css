@@ -129,7 +129,7 @@ li h3{font-size:23px;letter-spacing:-.04em;margin-bottom:7px}
 .case-title h1{margin-block:22px}
 .case-title p{max-width:36em;margin-bottom:26px}
 .devices{display:flex;justify-content:space-between;background:#c7dce2;align-items:center;padding:5%;border-radius:20px}
-.shop{background:#f8dac0}
+.apex{background:#d2d5df}
 .devices img{width:76%;height:auto;border-radius:9px;box-shadow:0 14px 28px #0002}
 .devices img+img{width:21%;border:5px solid var(--ink);border-radius:24px}
 .notes{padding:60px 0;gap:6vw}
@@ -151,3 +151,9 @@ li p{font-size:16px}
 .devices img+img{width:min(78%,300px)}
 }
 
+
+.section-page{padding-block:clamp(32px,6vw,96px)}
+.section-page > .block,.section-page #contact > .block{border-top:0}
+.section-page h1{font-size:clamp(46px,6vw,88px);margin:0 0 25px}
+.section-page h1+p{max-width:32em}
+.section-page:has(#contact){padding-block:0}

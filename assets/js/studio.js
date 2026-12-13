@@ -14,8 +14,8 @@ document.addEventListener('keydown', event => {
 const form = document.querySelector('form')
 form?.addEventListener('submit', event => {
   event.preventDefault()
-  const {name, business, message} = Object.fromEntries(new FormData(form))
-  const body = 'Hi Emporia Web Studio,\n\n' + message + '\n\n' + name + '\n' + business
+  const {name, business, email, phone, message} = Object.fromEntries(new FormData(form))
+  const body = ['Hi Emporia Web Studio,', '', message, '', 'Name: ' + name, 'Business: ' + business, 'Email: ' + email, 'Phone: ' + phone].join('\n')
   location.href = form.action + '?subject=' + encodeURIComponent('Website inquiry from ' + business) + '&body=' + encodeURIComponent(body)
 })
 if (document.querySelector(".hero") && matchMedia('(prefers-reduced-motion: no-preference) and (pointer:fine)').matches) {
