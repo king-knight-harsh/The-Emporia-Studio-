@@ -23,11 +23,16 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Open [the local preview](http://127.0.0.1:8000/) and test the homepage and project pages. The inquiry form opens a draft in the visitor’s email app addressed to support@theemporiashop.com.
 
-## Deploy with Cloudflare Pages
+## Deploy with Cloudflare Workers
 
-1. In **Workers & Pages**, create a Pages project and connect this repository.
-2. Select **main** as the production branch. Leave the build command blank and use the repository root (`.`) for the build output directory.
-3. Open the assigned Pages address to check the site. In **Custom domains**, add `web.theemporiashop.com`.
-4. Before submitting the sitemap, match each portfolio page’s canonical URL, Open Graph URL, structured data URL and sitemap entry to the URL Cloudflare serves. Pages redirects `/atlantic-outdoor.html` and `/emporia-shop.html` to extensionless paths.
+Connect this repository to the `the-emporia-studio` Worker, use `main` as the production branch and set the root directory to `/`.
 
-For a Direct Upload project, upload the contents of the repository with `index.html` at the top level. See the [Cloudflare Pages documentation](https://developers.cloudflare.com/pages/).
+Use this build command to stage the public files.
+
+```sh
+mkdir -p dist && cp index.html atlantic-outdoor.html emporia-shop.html favicon.ico robots.txt sitemap.xml site.webmanifest dist/ && cp -r assets dist/
+```
+
+Set the deploy command to `npx wrangler deploy`. The checked-in Wrangler configuration defines the Worker name, the compatibility date and the asset directory.
+
+After deployment, add `web.theemporiashop.com` under **Settings → Domains & Routes → Add → Custom Domain**. The portfolio pages use extensionless canonical URLs in the sitemap.
